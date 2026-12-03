@@ -7,15 +7,15 @@
 
 typedef struct Node {
     char data;
-    struct Node *left;
-    struct Node *right;
+    struct Node* left;
+    struct Node* right;
 } Node;
 
 char stack[MAX];
 int top = -1;
 
 char infix[MAX], postfix[MAX];
-Node *root = NULL;
+Node* root = NULL;
 
 void push(char ch) {
     if (top == MAX - 1) {
@@ -70,17 +70,9 @@ Node* popTree(void) {
 
 void readInfix(void) {
     printf("Enter infix expression: "); scanf(" %49[^\n]", infix);
-    printf("--------------------------------\n");
+    printf("-------------------------------------------\n");
     printf("Infix expression: %s\n", infix);
     return;
-}
-
-void display(char exp[]) {
-    int i = 0; char ch;
-    while ((ch = exp[i]) != '\0') {
-        printf("%c", ch);
-        i++;
-    } printf("\n");
 }
 
 void convertInfixToPostfix() {
@@ -99,12 +91,12 @@ void convertInfixToPostfix() {
                 postfix[j++] = pop();
             } pop();
         } else {
-            while (!isEmpty() && peek() != '(' &&
-                   (precedence(peek()) > precedence(ch) ||
-                   (precedence(peek()) == precedence(ch) && ch != '^'))) {
+            while (!isEmpty() && peek() != '(' && ch != '^' &&
+                (precedence(peek()) >= precedence(ch))) {
                 postfix[j++] = pop();
             } push(ch);
-        } i++;
+        }
+        i++;
     }
 
     while (!isEmpty()) {
@@ -116,12 +108,13 @@ void convertInfixToPostfix() {
 
 void buildExpressionTree(void) {
     treeTop = -1;
-    int i = 0; char ch;
+    int i = 0;
+    char ch;
 
     while ((ch = postfix[i]) != '\0') {
-        Node *newNode = malloc(sizeof(Node));
+        Node* newNode = malloc(sizeof(Node));
 
-        if (newNode == NULL) {
+        if (!newNode) {
             printf("Memory allocation failed!\n");
             exit(EXIT_FAILURE);
         }
@@ -154,7 +147,6 @@ void postOrder(Node* ptr) {
         printf("%c", ptr->data);
     }
 }
-
 void freeTree(Node* ptr) {
     if (ptr != NULL) {
         freeTree(ptr->left);
